@@ -11,7 +11,7 @@ define('DB_USER', 'root');
 define('DB_PASS', '');
 
 define('BASE_PATH', __DIR__);
-define('BASE_URL', '/GestionJeux'); // adapte au nom exact de ton dossier dans www/
+define('BASE_URL', '/GameStore'); // adapte au nom exact de ton dossier dans www/
 define('UPLOAD_DIR', BASE_PATH . '/uploads/');
 define('UPLOAD_URL', BASE_URL . '/uploads/');
 

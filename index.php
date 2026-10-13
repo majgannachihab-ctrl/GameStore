@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/controllers.php';
+require_once __DIR__ . '/includes.php';
 
 $page = $_GET['page'] ?? 'catalogue';
 $action = $_GET['action'] ?? null;
