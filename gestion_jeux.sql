@@ -27,6 +27,10 @@ SET time_zone = "+00:00";
 -- Table structure for table `categories`
 --
 
+create Database `gestion_jeux`;
+use `gestion_jeux`;
+
+
 DROP TABLE IF EXISTS `categories`;
 CREATE TABLE IF NOT EXISTS `categories` (
   `id` int NOT NULL AUTO_INCREMENT,

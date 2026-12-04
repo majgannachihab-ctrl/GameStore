@@ -137,23 +137,55 @@ class JeuController
 
   private function traiterUpload(): ?string
   {
-    if (empty($_FILES['image']['name'])) {
+    if (!isset($_FILES['image'])) {
       return null;
     }
 
-    $extensionsAutorisees = ['jpg', 'jpeg', 'png', 'webp'];
-    $extension = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
+    $fichier = $_FILES['image'];
 
-    if (!in_array($extension, $extensionsAutorisees, true)) {
+    // No file was selected
+    if ($fichier['error'] === UPLOAD_ERR_NO_FILE) {
       return null;
     }
 
-    $nomFichier = uniqid('jeu_', true) . '.' . $extension;
+    // Handle upload errors
+    if ($fichier['error'] !== UPLOAD_ERR_OK) {
+      throw new RuntimeException("Erreur lors de l'upload de l'image.");
+    }
+
+    // Maximum size: 5 MB
+    if ($fichier['size'] > 5 * 1024 * 1024) {
+      throw new RuntimeException("L'image ne doit pas dépasser 5 MB.");
+    }
+
+    // Validate actual file MIME type
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $mimeType = $finfo->file($fichier['tmp_name']);
+
+    $extensionsAutorisees = [
+      'image/jpeg' => 'jpg',
+      'image/png'  => 'png',
+      'image/webp' => 'webp',
+    ];
+
+    if (!isset($extensionsAutorisees[$mimeType])) {
+      throw new RuntimeException("Format d'image non autorisé.");
+    }
+
+    // Make sure the upload directory exists and is writable
+    if (!is_dir(UPLOAD_DIR) || !is_writable(UPLOAD_DIR)) {
+      throw new RuntimeException("Le dossier uploads est inaccessible.");
+    }
+
+    $extension = $extensionsAutorisees[$mimeType];
+    $nomFichier = bin2hex(random_bytes(16)) . '.' . $extension;
+
     $cheminDestination = UPLOAD_DIR . $nomFichier;
 
-    if (move_uploaded_file($_FILES['image']['tmp_name'], $cheminDestination)) {
-      return $nomFichier;
+    if (!move_uploaded_file($fichier['tmp_name'], $cheminDestination)) {
+      throw new RuntimeException("Impossible d'enregistrer l'image.");
     }
-    return null;
+
+    return $nomFichier;
   }
 }
