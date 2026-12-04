@@ -42,16 +42,12 @@ class JeuController
       return;
     }
 
-    $image = $this->traiterUpload();
-
-    $this->jeuModel->create([
-      'titre'        => trim($_POST['titre']),
-      'description'  => trim($_POST['description'] ?? ''),
-      'prix'         => (float)$_POST['prix'],
-      'date_sortie'  => $_POST['date_sortie'] ?: null,
-      'image'        => $image,
-      'categorie_id' => (int)$_POST['categorie_id'],
-    ]);
+    try {
+      $image = $this->traiterUpload();
+    } catch (RuntimeException $e) {
+      $this->afficherAjout($e->getMessage());
+      return;
+    }
 
     header('Location: ' . BASE_URL . '/index.php?page=jeux');
     exit;
